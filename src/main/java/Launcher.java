@@ -92,5 +92,6 @@ public class Launcher extends Application {
 
         primaryStage.setScene(new Scene(root, 800, 350));
         primaryStage.show();
+        root.requestFocus();
     }
 }
