@@ -24,6 +24,7 @@ public class Launcher extends Application {
         TextArea textArea = new TextArea();
         textArea.setEditable(false);
         textArea.setWrapText(true);
+        textArea.setStyle("-fx-font-size: 16px;");
 
 
 
@@ -47,7 +48,7 @@ public class Launcher extends Application {
 
                     String output = "Title: " + selectedMovie.title() + "\n"
                             + "Director: " + selectedMovie.director() + "\n"
-                            + selectedMovie.length() + " mins\n"
+                            + "Duration :" + selectedMovie.length() + " mins\n"
                             + "Description: " + selectedMovie.description();
 
                     textArea.setText(output);
