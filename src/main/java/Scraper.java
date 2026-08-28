@@ -15,7 +15,6 @@ import java.util.stream.Collectors;
 public class Scraper {
 
     private final String username;
-    // Kontrolliert die Anzahl der gleichzeitigen Verbindungen (z.B. 10 Threads)
     private final int MAX_CONCURRENT_REQUESTS = 10;
 
     public Scraper(String username) {
@@ -26,7 +25,6 @@ public class Scraper {
         List<String> movieTitles = new ArrayList<>();
         int page = 1;
 
-        // 1. Phase: Alle Filmtitel sammeln (geht sehr schnell, da nur die Listen geparst werden)
         while (true) {
             String url = String.format("https://letterboxd.com/%s/watchlist/page/%d/", username, page);
 
@@ -54,20 +52,18 @@ public class Scraper {
             }
         }
 
-        // 2. Phase: Filmdetails parallel abrufen
         ExecutorService executor = Executors.newFixedThreadPool(MAX_CONCURRENT_REQUESTS);
 
         List<CompletableFuture<Movie>> futures = movieTitles.stream()
                 .map(title -> CompletableFuture.supplyAsync(() -> titleToMovieConverter(title), executor))
                 .collect(Collectors.toList());
 
-        // Warten, bis alle parallelen Anfragen abgeschlossen sind und Ergebnisse sammeln
         List<Movie> movies = futures.stream()
                 .map(CompletableFuture::join)
-                .filter(Objects::nonNull) // null-Werte aussortieren (falls ein HTTP-Fehler auftrat)
+                .filter(Objects::nonNull)
                 .collect(Collectors.toList());
 
-        executor.shutdown(); // Wichtig: Threads beenden
+        executor.shutdown();
         return movies;
     }
 
